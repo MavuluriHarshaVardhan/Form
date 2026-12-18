@@ -1,24 +1,247 @@
 <!DOCTYPE html>
-<html>
-<script>
-function hi() {
-  var fname = document.getElementById("fname").value;
-  var lname = document.getElementById("lname").value;
-  alert("First Name : " + fname + " Last Name : " + lname);
-}
-</script>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Form</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --text: #1d2433;
+    --muted: #5d667a;
+    --border: #c9cfdb;
+    --accent: #1f5fbf;
+    --accent-text: #ffffff;
+    --error: #b42318;
+    --ok-bg: #e8f5ec;
+    --ok-text: #14532d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c;
+      --surface: #1b2029;
+      --text: #e8ebf2;
+      --muted: #9aa3b5;
+      --border: #3a4252;
+      --accent: #6ea1ff;
+      --accent-text: #0b1220;
+      --error: #ff8a80;
+      --ok-bg: #14301f;
+      --ok-text: #b7f0c8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 560px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; }
+  .intro { margin: 0 0 24px; color: var(--muted); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 18px; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 6px; }
+  .optional { font-weight: 400; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="tel"],
+  select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  .choices { display: flex; gap: 20px; flex-wrap: wrap; }
+  .choices label, .check label { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; margin: 0; }
+  .check { margin-bottom: 22px; }
+  .error-text { display: none; margin: 6px 0 0; color: var(--error); font-size: 0.875rem; }
+  .field.invalid .error-text { display: block; }
+  .field.invalid input, .field.invalid textarea { border-color: var(--error); }
+  .actions { display: flex; gap: 12px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid var(--accent);
+  }
+  .primary { background: var(--accent); color: var(--accent-text); }
+  .secondary { background: transparent; color: var(--accent); }
+  #result {
+    display: none;
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 6px;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  #result h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  #result dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; }
+  #result dt { font-weight: 600; }
+  #result dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+</head>
 <body>
+<main>
+  <h1>Contact form</h1>
+  <p class="intro">Fill in your details and we'll get back to you.</p>
 
-<h2>HTML Forms</h2>
+  <form id="contactForm" novalidate>
+    <div class="row">
+      <div class="field">
+        <label for="fname">First name</label>
+        <input type="text" id="fname" name="fname" autocomplete="given-name" required>
+        <p class="error-text">Enter your first name.</p>
+      </div>
+      <div class="field">
+        <label for="lname">Last name</label>
+        <input type="text" id="lname" name="lname" autocomplete="family-name" required>
+        <p class="error-text">Enter your last name.</p>
+      </div>
+    </div>
 
-<form>
-  <label for="fname">First name:</label><br>
-  <input type="text" id="fname" name="fname" value="John"><br>
-  <label for="lname">Last name:</label><br>
-  <input type="text" id="lname" name="lname" value="Doe"><br><br>
-  <button onclick="hi()">Submit</button>
-</form> 
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+      <p class="error-text">Enter a valid email address, like name@example.com.</p>
+    </div>
 
+    <div class="field">
+      <label for="phone">Phone <span class="optional">(optional)</span></label>
+      <input type="tel" id="phone" name="phone" autocomplete="tel">
+      <p class="error-text">Use digits only, with an optional + at the start (7 to 15 digits).</p>
+    </div>
 
+    <fieldset>
+      <legend>Gender <span class="optional">(optional)</span></legend>
+      <div class="choices">
+        <label><input type="radio" name="gender" value="Male"> Male</label>
+        <label><input type="radio" name="gender" value="Female"> Female</label>
+        <label><input type="radio" name="gender" value="Other"> Other</label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="country">Country</label>
+      <select id="country" name="country">
+        <option>India</option>
+        <option>United States</option>
+        <option>United Kingdom</option>
+        <option>Canada</option>
+        <option>Australia</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" required></textarea>
+      <p class="error-text">Write a short message.</p>
+    </div>
+
+    <div class="check">
+      <label><input type="checkbox" id="subscribe" name="subscribe"> Send me updates by email</label>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">Send message</button>
+      <button type="reset" class="secondary" id="resetBtn">Clear form</button>
+    </div>
+  </form>
+
+  <section id="result" role="status" aria-live="polite"></section>
+</main>
+
+<script>
+  const form = document.getElementById("contactForm");
+  const result = document.getElementById("result");
+
+  function setInvalid(input, isInvalid) {
+    input.closest(".field").classList.toggle("invalid", isInvalid);
+  }
+
+  function validate() {
+    const fname = form.fname, lname = form.lname, email = form.email,
+          phone = form.phone, message = form.message;
+    const checks = [
+      [fname, fname.value.trim() !== ""],
+      [lname, lname.value.trim() !== ""],
+      [email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())],
+      [phone, phone.value.trim() === "" || /^\+?[0-9\s-]{7,15}$/.test(phone.value.trim())],
+      [message, message.value.trim() !== ""]
+    ];
+    let firstBad = null;
+    checks.forEach(([input, ok]) => {
+      setInvalid(input, !ok);
+      if (!ok && !firstBad) firstBad = input;
+    });
+    if (firstBad) firstBad.focus();
+    return !firstBad;
+  }
+
+  function addRow(list, label, value) {
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    list.append(dt, dd);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();          // stops the page from reloading
+    if (!validate()) {
+      result.style.display = "none";
+      return;
+    }
+    const gender = form.querySelector('input[name="gender"]:checked');
+
+    result.replaceChildren();
+    const title = document.createElement("h2");
+    title.textContent = "Message sent. Here is what you submitted:";
+    const list = document.createElement("dl");
+    addRow(list, "Name", form.fname.value.trim() + " " + form.lname.value.trim());
+    addRow(list, "Email", form.email.value.trim());
+    addRow(list, "Phone", form.phone.value.trim() || "Not provided");
+    addRow(list, "Gender", gender ? gender.value : "Not provided");
+    addRow(list, "Country", form.country.value);
+    addRow(list, "Message", form.message.value.trim());
+    addRow(list, "Updates", form.subscribe.checked ? "Yes" : "No");
+    result.append(title, list);
+    result.style.display = "block";
+    result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+
+  form.addEventListener("reset", function () {
+    form.querySelectorAll(".field").forEach(f => f.classList.remove("invalid"));
+    result.style.display = "none";
+  });
+
+  // Clear an error as soon as the person starts fixing it
+  form.addEventListener("input", function (event) {
+    if (event.target.closest(".field")) setInvalid(event.target, false);
+  });
+</script>
 </body>
 </html>
